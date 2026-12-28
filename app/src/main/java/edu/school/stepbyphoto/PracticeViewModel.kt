@@ -106,11 +106,13 @@ class PracticeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun title(value: String) {
+        error = ""
         draft = draft?.copy(title = value.take(30))
     }
 
     fun updateStep(index: Int, action: (Step) -> Step) {
         val task = draft ?: return
+        error = ""
         draft = task.copy(steps = task.steps.mapIndexed { i, s -> if (i == index) action(s) else s })
     }
 
@@ -139,8 +141,13 @@ class PracticeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun save() {
         val task = draft ?: return
-        if (task.title.isBlank() || task.steps.any { it.text.isBlank() }) {
-            error = "請填任務名稱和每一步的說明。"
+        if (task.title.isBlank()) {
+            error = "請填任務名稱。"
+            return
+        }
+        val missing = task.steps.indexOfFirst { it.text.isBlank() }
+        if (missing >= 0) {
+            error = "請填第 ${missing + 1} 步的說明。"
             return
         }
         work {

@@ -176,7 +176,11 @@ private fun PracticeApp(model: PracticeViewModel) {
         }
         if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         key(model.screen) {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+            val scroll = rememberScrollState()
+            LaunchedEffect(model.error) {
+                if (model.error.isNotEmpty()) scroll.animateScrollTo(0)
+            }
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)
                 .widthIn(max = 640.dp).align(Alignment.CenterHorizontally)
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
